@@ -61,8 +61,10 @@ function toXml(data, rootName = "root") {
       .replace(/"/g, "&quot;");
 
   function tag(k) {
-    const t = String(k).replace(/[^a-zA-Z0-9_-]/g, "_");
-    return t || "key";
+    let t = String(k).replace(/[^a-zA-Z0-9_-]/g, "_");
+    if (!t) t = "key";
+    if (!/^[A-Za-z_]/.test(t)) t = `_${t}`;
+    return t;
   }
 
   function build(name, value) {
@@ -99,7 +101,8 @@ function toYaml(data) {
     if (typeof v === "number") return String(v);
     if (typeof v === "string") {
       if (/[\n:#]|[\s"]|^\s|\s$/.test(v) || v === "") return JSON.stringify(v);
-      if (/^(true|false|null)$/i.test(v)) return JSON.stringify(v);
+      // YAML 1.1 still reads yes/no/on/off as booleans. Keep the JSON string.
+      if (/^(true|false|null|yes|no|on|off|y|n|~)$/i.test(v)) return JSON.stringify(v);
       return v;
     }
     return JSON.stringify(v);

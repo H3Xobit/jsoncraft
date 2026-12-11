@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { toCsv, toTomlSimple, toYaml } from "../js/convert.mjs";
+import { toCsv, toTomlSimple, toXml, toYaml } from "../js/convert.mjs";
 
 test("a comma in a column name stays one header field", () => {
   const csv = toCsv([{ "a,b": "1", c: "x" }]);
@@ -19,4 +19,12 @@ test("an array of numbers stays a TOML array", () => {
 
 test("a map inside a list is indented once", () => {
   assert.equal(toYaml([{ name: "web", port: 80 }]), "- name: web\n  port: 80");
+});
+
+test("yes stays a string in YAML", () => {
+  assert.equal(toYaml({ ready: "yes" }), 'ready: "yes"');
+});
+
+test("an element name that starts with a digit is prefixed", () => {
+  assert.match(toXml({ "1st": "a" }), /<_1st>a<\/_1st>/);
 });
