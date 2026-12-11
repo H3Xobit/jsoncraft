@@ -179,7 +179,7 @@ function toTypeScript(data, name = "Root") {
   return iface(name, data);
 }
 
-/** Very small subset: nested objects → dot keys, arrays not fully supported. */
+/** Nested objects become dotted tables. Arrays of scalars become TOML arrays. */
 function toTomlSimple(data) {
   function val(v) {
     if (v === null) return "null";
@@ -201,6 +201,8 @@ function toTomlSimple(data) {
           tables.push(`[${path}]`, ...nested.scalars);
         }
         tables.push(...nested.tables);
+      } else if (Array.isArray(v) && v.every((item) => item === null || typeof item !== "object")) {
+        scalars.push(`${key} = [${v.map((item) => val(item)).join(", ")}]`);
       } else {
         scalars.push(`${key} = ${val(v)}`);
       }

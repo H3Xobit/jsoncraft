@@ -12,3 +12,7 @@ test("a nested object keeps its parent table name", () => {
   const toml = toTomlSimple({ a: { b: { c: 1 } } });
   assert.equal(toml, "[a.b]\nc = 1");
 });
+
+test("an array of numbers stays a TOML array", () => {
+  assert.equal(toTomlSimple({ tags: [1, 2] }), "tags = [1, 2]");
+});
