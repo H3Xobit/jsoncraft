@@ -190,27 +190,29 @@ function toTomlSimple(data) {
   }
 
   function flatten(obj, prefix) {
-    const lines = [];
-    if (obj === null || typeof obj !== "object" || Array.isArray(obj)) {
-      lines.push(`${prefix} = ${val(obj)}`);
-      return lines;
-    }
+    const scalars = [];
+    const tables = [];
     for (const [k, v] of Object.entries(obj)) {
       const key = /^[a-zA-Z0-9_-]+$/.test(k) ? k : `"${k}"`;
+      const path = prefix ? `${prefix}.${key}` : key;
       if (v !== null && typeof v === "object" && !Array.isArray(v)) {
-        lines.push(`[${prefix ? prefix + "." : ""}${key}]`);
-        lines.push(...flatten(v, "").filter(Boolean).map((l) => (l.startsWith("[") ? l : l)));
+        const nested = flatten(v, path);
+        if (nested.scalars.length) {
+          tables.push(`[${path}]`, ...nested.scalars);
+        }
+        tables.push(...nested.tables);
       } else {
-        lines.push(`${key} = ${val(v)}`);
+        scalars.push(`${key} = ${val(v)}`);
       }
     }
-    return lines;
+    return { scalars, tables };
   }
 
   if (data === null || typeof data !== "object" || Array.isArray(data)) {
     return "# TOML export works best with a JSON object at the root.\nvalue = " + val(data);
   }
-  return flatten(data, "").join("\n");
+  const root = flatten(data, "");
+  return [...root.scalars, ...root.tables].join("\n");
 }
 
 
