@@ -113,11 +113,10 @@ function toYaml(data) {
         .map((item) => {
           if (item !== null && typeof item === "object" && !Array.isArray(item)) {
             const block = lines(item, depth + 1);
-            return `${pad(depth)}-\n${block
-              .split("\n")
-              .filter(Boolean)
-              .map((l) => pad(depth + 1) + l)
-              .join("\n")}`;
+            const parts = block.split("\n");
+            const first = parts[0].replace(/^\s*/, "");
+            const rest = parts.slice(1).join("\n");
+            return `${pad(depth)}- ${first}${rest ? `\n${rest}` : ""}`;
           }
           return `${pad(depth)}- ${lines(item, depth)}`;
         })
